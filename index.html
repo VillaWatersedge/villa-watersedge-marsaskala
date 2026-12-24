@@ -1,0 +1,601 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Villa Watersedge | Marsaskala</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --ink: #252923;
+  --green: #667866;
+  --cream: #f8f7f2;
+  --white: #ffffff;
+  --line: #e6e5de;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: white;
+  text-align: center;
+  padding: 35px 20px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  max-width: 950px;
+  width: 100%;
+  margin: auto;
+}
+
+.logo svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 22px 15px;
+  background: white;
+}
+
+nav button {
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  padding: 13px 27px;
+  border-radius: 30px;
+  cursor: pointer;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+nav button.active {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+
+main {
+  max-width: 1100px;
+  margin: 35px auto;
+  padding: 0 20px 60px;
+}
+
+.section-heading {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.section-heading h1 {
+  font-family: Georgia, serif;
+  font-size: 37px;
+  font-weight: normal;
+  margin-bottom: 10px;
+}
+
+.section-heading p {
+  color: #777;
+  font-size: 14px;
+}
+
+.day {
+  background: white;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  padding: 22px 25px;
+  border: 1px solid var(--line);
+}
+
+.day h2 {
+  font-family: Georgia, serif;
+  font-weight: normal;
+  font-size: 23px;
+  margin: 0 0 15px;
+  color: var(--green);
+}
+
+.activity {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  border-top: 1px solid var(--line);
+  padding: 15px 0;
+}
+
+.activity-time {
+  font-weight: bold;
+  min-width: 95px;
+  font-size: 14px;
+}
+
+.activity-name {
+  font-size: 15px;
+}
+
+.empty {
+  color: #aaa;
+  font-size: 14px;
+  font-style: italic;
+}
+
+#gallery {
+  display: none;
+}
+
+.upload-area {
+  background: white;
+  border: 1px dashed #b8c1b5;
+  border-radius: 15px;
+  padding: 45px 20px;
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.upload-area h2 {
+  font-family: Georgia, serif;
+  font-weight: normal;
+  font-size: 25px;
+}
+
+.upload-area p {
+  color: #777;
+  font-size: 14px;
+}
+
+.upload-button {
+  display: inline-block;
+  background: var(--green);
+  color: white;
+  padding: 13px 25px;
+  border-radius: 30px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+#imageInput {
+  display: none;
+}
+
+#uploadStatus {
+  margin-top: 15px;
+  font-size: 13px;
+  color: var(--green);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.gallery-grid img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #eee;
+}
+
+.gallery-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #999;
+  padding: 35px;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  background: white;
+  border-top: 1px solid var(--line);
+  color: #888;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+@media(max-width: 650px) {
+  header { padding-top: 25px; }
+  main { margin-top: 25px; }
+  .section-heading h1 { font-size: 29px; }
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+  .gallery-grid img { height: 180px; }
+  .day { padding: 18px; }
+  nav button { padding: 12px 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">
+    <!-- Villa Watersedge wordmark -->
+    <svg viewBox="0 0 1000 245" xmlns="http://www.w3.org/2000/svg">
+      <g fill="#171717">
+        <path d="M25 62 C40 70 50 105 65 139
+          C80 94 94 38 101 17
+          C104 7 111 9 109 23
+          C102 76 83 143 70 161
+          C61 174 50 153 42 129
+          C34 104 23 78 15 73
+          C10 69 17 57 25 62Z"/>
+        <path d="M115 71 C111 93 113 119 124 123
+          C135 128 146 109 154 92
+          C155 113 164 124 177 120
+          C190 117 205 98 214 87
+          C219 81 227 77 238 74
+          C218 76 204 84 192 96
+          C183 106 176 111 174 101
+          C172 87 181 66 169 66
+          C158 65 157 94 151 107
+          C146 118 139 116 137 103
+          C135 88 140 68 128 67
+          C122 67 118 68 115 71Z"/>
+        <text x="120" y="220"
+          font-family="Georgia, 'Times New Roman', serif"
+          font-size="118" letter-spacing="-5">
+          Villa Watersedge
+        </text>
+        <text x="645" y="247"
+          font-family="Arial, sans-serif"
+          font-size="32" letter-spacing="12">
+          MARSASKALA
+        </text>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<nav>
+  <button id="activitiesTab" class="active"
+    onclick="showSection('activities')">
+    ACTIVITIES
+  </button>
+  <button id="galleryTab"
+    onclick="showSection('gallery')">
+    PHOTO GALLERY
+  </button>
+</nav>
+
+<main>
+
+  <!-- ACTIVITIES SECTION -->
+  <section id="activities">
+
+    <div class="section-heading">
+      <h1>Weekly Activities</h1>
+      <p>Discover what's happening at Villa Watersedge.</p>
+    </div>
+
+    <div id="weeklySchedule"></div>
+
+  </section>
+
+  <!-- PHOTO GALLERY SECTION -->
+  <section id="gallery">
+
+    <div class="section-heading">
+      <h1>Our Photo Gallery</h1>
+      <p>Share and discover memories from Villa Watersedge.</p>
+    </div>
+
+    <div class="upload-area">
+      <h2>Share Your Photos</h2>
+      <p>Have a photo to share? Upload it for everyone to see.</p>
+
+      <label for="imageInput" class="upload-button">
+        + Upload Images
+      </label>
+
+      <input
+        type="file"
+        id="imageInput"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        multiple
+      >
+
+      <div id="uploadStatus"></div>
+    </div>
+
+    <div class="gallery-grid" id="galleryGrid">
+      <div class="gallery-empty">Loading photos...</div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  VILLA WATERSEDGE · MARSASKALA
+</footer>
+
+<script>
+
+// ==========================================
+// 1. SUPABASE CONNECTION
+// ==========================================
+
+// Replace these with your own Supabase details.
+
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+const BUCKET = "villa-photos";
+
+let supabase = null;
+
+if (
+  SUPABASE_URL.startsWith("https://") &&
+  !SUPABASE_URL.includes("YOUR_SUPABASE")
+) {
+  supabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+}
+
+
+// ==========================================
+// 2. ADD YOUR WEEKLY ACTIVITIES HERE
+// ==========================================
+
+// Add activities whenever you want.
+// Use 24-hour time, for example "12:00".
+// Leave days empty until you are ready.
+
+const activities = {
+  Monday: [
+    // { time: "12:00", name: "Your activity" },
+  ],
+
+  Tuesday: [
+    // Add activities here
+  ],
+
+  Wednesday: [
+    // Add activities here
+  ],
+
+  Thursday: [
+    // Add activities here
+  ],
+
+  Friday: [
+    // Add activities here
+  ],
+
+  Saturday: [
+    // Add activities here
+  ],
+
+  Sunday: [
+    // Add activities here
+  ]
+};
+
+
+// ==========================================
+// 3. DISPLAY THE WEEKLY SCHEDULE
+// ==========================================
+
+function displayActivities() {
+
+  const container =
+    document.getElementById("weeklySchedule");
+
+  container.innerHTML = "";
+
+  Object.entries(activities).forEach(([day, events]) => {
+
+    const dayBox = document.createElement("div");
+    dayBox.className = "day";
+
+    const heading = document.createElement("h2");
+    heading.textContent = day;
+    dayBox.appendChild(heading);
+
+    if (events.length === 0) {
+
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "No activities scheduled yet.";
+
+      dayBox.appendChild(empty);
+
+    } else {
+
+      [...events]
+        .sort((a, b) => a.time.localeCompare(b.time))
+        .forEach(event => {
+
+          const activity = document.createElement("div");
+          activity.className = "activity";
+
+          const time = document.createElement("div");
+          time.className = "activity-time";
+          time.textContent = event.time;
+
+          const name = document.createElement("div");
+          name.className = "activity-name";
+          name.textContent = event.name;
+
+          activity.appendChild(time);
+          activity.appendChild(name);
+          dayBox.appendChild(activity);
+
+        });
+    }
+
+    container.appendChild(dayBox);
+  });
+}
+
+
+// ==========================================
+// 4. SWITCH BETWEEN WEBSITE SECTIONS
+// ==========================================
+
+function showSection(section) {
+
+  document.getElementById("activities").style.display =
+    section === "activities" ? "block" : "none";
+
+  document.getElementById("gallery").style.display =
+    section === "gallery" ? "block" : "none";
+
+  document.getElementById("activitiesTab")
+    .classList.toggle("active", section === "activities");
+
+  document.getElementById("galleryTab")
+    .classList.toggle("active", section === "gallery");
+
+  if (section === "gallery") {
+    loadGallery();
+  }
+}
+
+
+// ==========================================
+// 5. UPLOAD PHOTOS
+// ==========================================
+
+const imageInput = document.getElementById("imageInput");
+
+imageInput.addEventListener("change", async function() {
+
+  const files = Array.from(this.files);
+  const status = document.getElementById("uploadStatus");
+
+  if (!supabase) {
+    status.textContent = "Photo storage has not been configured yet.";
+    this.value = "";
+    return;
+  }
+
+  if (files.length === 0) return;
+
+  for (const file of files) {
+
+    if (!file.type.startsWith("image/")) {
+      status.textContent = "Please select image files only.";
+      continue;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      status.textContent = "Each image must be under 10 MB.";
+      continue;
+    }
+
+    status.textContent = "Uploading " + file.name + "...";
+
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    const fileName =
+      crypto.randomUUID() + "." + extension;
+
+    const { error } = await supabase.storage
+      .from(BUCKET)
+      .upload(fileName, file, {
+        contentType: file.type,
+        upsert: false
+      });
+
+    if (error) {
+      status.textContent = "Upload failed. Please try again.";
+      console.error(error);
+    } else {
+      status.textContent = "Photo uploaded successfully!";
+    }
+  }
+
+  this.value = "";
+  await loadGallery();
+
+});
+
+
+// ==========================================
+// 6. LOAD PHOTOS FOR EVERYONE TO SEE
+// ==========================================
+
+async function loadGallery() {
+
+  const grid = document.getElementById("galleryGrid");
+
+  if (!supabase) {
+    grid.innerHTML =
+      '<div class="gallery-empty">Photo gallery is awaiting storage setup.</div>';
+    return;
+  }
+
+  grid.innerHTML =
+    '<div class="gallery-empty">Loading photos...</div>';
+
+  const { data, error } = await supabase.storage
+    .from(BUCKET)
+    .list("", {
+      limit: 200,
+      sortBy: { column: "created_at", order: "desc" }
+    });
+
+  if (error) {
+    grid.innerHTML =
+      '<div class="gallery-empty">Unable to load photos.</div>';
+    return;
+  }
+
+  grid.innerHTML = "";
+
+  const photos = data.filter(file =>
+    /\.(jpg|jpeg|png|webp|gif)$/i.test(file.name)
+  );
+
+  if (photos.length === 0) {
+    grid.innerHTML =
+      '<div class="gallery-empty">No photos uploaded yet. Be the first to share one!</div>';
+    return;
+  }
+
+  photos.forEach(file => {
+
+    const { data: imageData } = supabase.storage
+      .from(BUCKET)
+      .getPublicUrl(file.name);
+
+    const image = document.createElement("img");
+
+    image.src = imageData.publicUrl;
+    image.alt = "Villa Watersedge visitor photo";
+    image.loading = "lazy";
+
+    grid.appendChild(image);
+
+  });
+}
+
+
+// ==========================================
+// 7. START WEBSITE
+// ==========================================
+
+displayActivities();
+
+</script>
+
+</body>
+</html>
